@@ -560,11 +560,14 @@ func extractCards(raw json.RawMessage) ([]giftcardInfo, error) {
 
 // printGiftcardTable formats and prints gift cards in a readable table.
 func printGiftcardTable(cards []giftcardInfo) {
-	// Balance and Original columns fixed at 7 chars (fits upto 9,999,999)
-	const balWidth = 7
-	const origWidth = 8
+	balWidth := len("Balance")
+	origWidth := len("Original")
 	maxCard := len("Card Number")
 	maxExp := len("Expires")
+	totalStr := fmt.Sprintf("%.2f", totalBalance(cards))
+	if len(totalStr) > balWidth {
+		balWidth = len(totalStr)
+	}
 	for _, c := range cards {
 		n := len(maskCardDisplay(c.CardNumber))
 		if n > maxCard {
@@ -573,6 +576,12 @@ func printGiftcardTable(cards []giftcardInfo) {
 		e := len(shortDate(c.effectiveExpiry()))
 		if e > maxExp {
 			maxExp = e
+		}
+		if amount := len(fmt.Sprintf("%.2f", c.effectiveBalance())); amount > balWidth {
+			balWidth = amount
+		}
+		if amount := len(fmt.Sprintf("%.2f", c.OriginalAmount)); amount > origWidth {
+			origWidth = amount
 		}
 	}
 
@@ -601,7 +610,7 @@ func printGiftcardTable(cards []giftcardInfo) {
 		strings.Repeat("-", origWidth),
 		strings.Repeat("-", maxExp),
 		strings.Repeat("-", 10))
-	fmt.Printf("  %*s  %*s\n", maxCard, "Total", balWidth, fmt.Sprintf("%.2f", totalBalance(cards)))
+	fmt.Printf("  %*s  %*s\n", maxCard, "Total", balWidth, totalStr)
 }
 
 // totalBalance sums the effective balance across all cards.

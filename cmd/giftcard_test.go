@@ -246,8 +246,8 @@ func TestPrintGiftcardTableASCIIAndColumns(t *testing.T) {
 	}
 	for _, want := range []string{
 		"  Card Number   Balance  Original  Expires     Status",
-		"  123456789012       25        50  2030-01-02  active",
-		"        Total       25",
+		"  123456789012    25.00     50.00  2030-01-02  active",
+		"         Total    25.00",
 	} {
 		if !strings.Contains(output, want) {
 			t.Errorf("table output missing %q:\n%s", want, output)
