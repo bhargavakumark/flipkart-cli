@@ -26,7 +26,7 @@ var giftcardListCmd = &cobra.Command{
 	Short: "List active gift cards on your Flipkart account",
 	Long: `List all active eGift Vouchers (gift cards) linked to your Flipkart account.
 
-Shows card number (masked), balance, current date, and expiry date for each card,
+Shows card number (unmasked), balance, current date, and expiry date for each card,
 followed by the total balance across all listed cards.
 
 Requires authentication (run 'flipkart-cli auth setup' first).
@@ -179,7 +179,7 @@ func runGiftcardAdd(cmd *cobra.Command, args []string) error {
 	}
 
 	// Non-2xx -> error exit code so scripts can detect failure
-	if resp.StatusCode >= 400 {
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		addErr := fmt.Errorf("API returned HTTP %d: %s", resp.StatusCode, string(respBody))
 		return verifyGiftcardAdded(cfg, cardNumber, addErr)
 	}
@@ -587,8 +587,8 @@ func printGiftcardTable(cards []giftcardInfo) {
 
 	for _, c := range cards {
 		cardStr := maskCardDisplay(c.CardNumber)
-		balanceStr := fmt.Sprintf("%.0f", c.effectiveBalance())
-		origStr := fmt.Sprintf("%.0f", c.OriginalAmount)
+		balanceStr := fmt.Sprintf("%.2f", c.effectiveBalance())
+		origStr := fmt.Sprintf("%.2f", c.OriginalAmount)
 		expiryStr := shortDate(c.effectiveExpiry())
 		statusStr := cardStatus(c)
 		fmt.Printf("  %-*s  %*s  %*s  %-*s  %s\n", maxCard, cardStr, balWidth, balanceStr, origWidth, origStr, maxExp, expiryStr, statusStr)
@@ -601,7 +601,7 @@ func printGiftcardTable(cards []giftcardInfo) {
 		strings.Repeat("-", origWidth),
 		strings.Repeat("-", maxExp),
 		strings.Repeat("-", 10))
-	fmt.Printf("  %*s  %*s\n", maxCard, "Total", balWidth, fmt.Sprintf("%.0f", totalBalance(cards)))
+	fmt.Printf("  %*s  %*s\n", maxCard, "Total", balWidth, fmt.Sprintf("%.2f", totalBalance(cards)))
 }
 
 // totalBalance sums the effective balance across all cards.
