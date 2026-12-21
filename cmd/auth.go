@@ -105,7 +105,10 @@ func runAuthSetup(cmd *cobra.Command, args []string) error {
 		parseCookies(flagCookieString, fkCfg)
 	} else {
 		// Must be piped — refuse to run interactively
-		fi, _ := os.Stdin.Stat()
+		fi, err := os.Stdin.Stat()
+		if err != nil {
+			return fmt.Errorf("failed to inspect stdin: %w", err)
+		}
 		if (fi.Mode() & os.ModeCharDevice) != 0 {
 			return fmt.Errorf("auth setup reads headers from pipe — use:\n  echo \"Cookie: T=...; at=...\" | flipkart-cli auth setup --mobile %s", flagMobile)
 		}
